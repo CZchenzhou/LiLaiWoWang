@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "礼来我往主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "礼来我往"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "礼来我往"
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "扫码收礼时打开摄像头，用于识别客人的礼金二维码"
+    }
+  ]
+}

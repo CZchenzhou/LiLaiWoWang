@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.cz.ledger.hm",
+    "vendor": "chez",
+    "versionCode": 4,
+    "versionName": "1.5.5",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

@@ -1,0 +1,42 @@
+# Secrets / signing material
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.keystore
+*.pem
+*.key
+.env
+.env.*
+harmony/keys/
+harmony/signing-backup*/
+
+# Build outputs and caches
+*.apk
+*.app
+*.hap
+*.idsig
+android/out/
+harmony/build/
+harmony/entry/build/
+harmony/.hvigor/
+harmony/.cache/
+harmony/.idea/
+harmony/hvigor/
+harmony/entry/src/main/resources/rawfile/index.html
+
+# Logs / local temp
+*.log
+*.tmp
+*.bak
+*.bak-*
+_*
+__pycache__/
+node_modules/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

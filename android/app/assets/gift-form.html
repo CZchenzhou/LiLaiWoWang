@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>收礼登记 · 礼来我往</title>
+<style>
+  :root{
+    --bg:#f7faf7; --panel:#fff; --ink:#2b3a33; --muted:#84968c; --line:#e6efe8;
+    --accent:#5aa88a; --accent-deep:#468c72; --red:#b8322c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;color:var(--ink);font-size:16px;line-height:1.6;padding:0 16px 40px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(600px 340px at 8% -10%, #fdeae7 0%, rgba(253,234,231,0) 62%),
+      radial-gradient(560px 340px at 100% 0%, #eaf6ef 0%, rgba(234,246,239,0) 60%),
+      var(--bg);
+    background-attachment:fixed;min-height:100vh}
+  .wrap{max-width:440px;margin:0 auto;padding-top:34px}
+  .brand{display:flex;align-items:center;gap:9px;margin-bottom:26px}
+  .dot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
+    font-size:15px;font-weight:800;background:linear-gradient(150deg,#cf3a30,#a5241f);
+    box-shadow:0 6px 14px rgba(165,36,31,.24)}
+  .brand b{font-size:15px;letter-spacing:.3px}
+  .brand span{font-size:12px;color:var(--muted);margin-left:auto}
+  h1{font-size:21px;margin:0 0 7px;letter-spacing:.2px;font-weight:800}
+  .lead{font-size:13.5px;color:var(--muted);margin:0 0 22px;line-height:1.65}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 18px;
+    box-shadow:0 10px 28px rgba(74,124,104,.07)}
+  label{display:block;font-size:12px;font-weight:800;color:#7c8f84;margin:0 0 7px;letter-spacing:.3px}
+  input,select{width:100%;padding:13px 14px;border:1.5px solid #e3ede6;border-radius:12px;
+    font-size:16px;color:var(--ink);background:#fbfdfb;outline:none;font-family:inherit;transition:.16s}
+  input:focus,select:focus{border-color:#9fd0b9;background:#fff;box-shadow:0 0 0 4px rgba(90,168,138,.1)}
+  .field{margin-bottom:16px}
+  .amt-shell{display:flex;align-items:center;width:100%;min-width:0;padding:3px 4px 3px 0;
+    border:1.5px solid #e3ede6;border-radius:12px;background:#fbfdfb;transition:.16s}
+  .amt-shell:focus-within{border-color:#9fd0b9;background:#fff;box-shadow:0 0 0 4px rgba(90,168,138,.1)}
+  .amt-shell input{flex:1 1 0;width:auto;min-width:0;padding:11px 2px 11px 13px;border:0;
+    border-radius:0;background:transparent;box-shadow:none;font-size:16px;font-weight:750;
+    font-variant-numeric:tabular-nums}
+  .amt-shell input:focus{border:0;background:transparent;box-shadow:none}
+  .amt-shell input::-webkit-outer-spin-button,
+  .amt-shell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .amt-quick{flex:0 0 auto;min-width:0;display:flex;align-items:center;gap:0;padding-left:4px;
+    border-left:1px solid #edf3ef;overflow:hidden}
+  .amt-quick b{flex:none;padding:7px 5px;border-radius:8px;font-size:12.5px;font-weight:750;line-height:1;
+    color:#7d9084;cursor:pointer;font-variant-numeric:tabular-nums;transition:.14s;letter-spacing:-.2px;
+    user-select:none;-webkit-user-select:none}
+  .amt-quick b:active,.amt-quick b.on{background:#eaf6ef;color:var(--accent-deep)}
+  button.submit{width:100%;padding:15px;border:0;border-radius:14px;color:#fff;font-size:16px;
+    font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:.5px;
+    background:linear-gradient(135deg,#6cb89c,#57a487);box-shadow:0 9px 20px rgba(90,168,138,.28);
+    transition:.16s;margin-top:4px}
+  button.submit:active{transform:scale(.985)}
+  button.submit:disabled{opacity:.55;box-shadow:none}
+  .foot{margin-top:16px;font-size:11.5px;color:#a3b4a9;line-height:1.7;text-align:center}
+  .done{text-align:center;padding:16px 4px 6px}
+  .tick{width:66px;height:66px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;
+    background:linear-gradient(150deg,#eef9f2,#dcf0e5);color:#3c8a6d;font-size:30px;font-weight:800}
+  .done h2{font-size:19px;margin:0 0 8px;font-weight:800}
+  .done p{margin:0;color:var(--muted);font-size:13.5px}
+  .again{margin-top:22px;background:transparent;border:1.5px solid #e3ede6;color:#5d7a6b;
+    padding:12px 22px;border-radius:12px;font-size:14px;font-weight:750;cursor:pointer;font-family:inherit}
+  .err{color:#c46b6b;font-size:12.5px;margin-top:-8px;margin-bottom:12px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="dot">礼</div>
+    <b>礼来我往</b>
+    <span id="tag"></span>
+  </div>
+
+  <div id="formView">
+    <h1>登记一下，别让主家记错</h1>
+    <p class="lead">填名字和金额就行。提交后主家会核对，确认了才算入账。</p>
+    <div class="card">
+      <div class="field">
+        <label for="fname">你的名字</label>
+        <input id="fname" maxlength="12" placeholder="例：张伟" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="famt">随礼金额（元）</label>
+        <div class="amt-shell">
+          <input id="famt" type="number" inputmode="decimal" min="1" step="1" placeholder="0">
+          <div class="amt-quick" id="chips">
+            <b data-v="200">200</b>
+            <b data-v="300">300</b>
+            <b data-v="500">500</b>
+            <b data-v="800">800</b>
+            <b data-v="1000">1000</b>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fev">事由</label>
+        <select id="fev">
+          <option value="结婚">结婚</option>
+          <option value="生子">生子</option>
+          <option value="满月">满月</option>
+          <option value="乔迁">乔迁</option>
+          <option value="寿宴">寿宴</option>
+          <option value="升学">升学</option>
+          <option value="开业">开业</option>
+          <option value="丧事">丧事</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <label for="fnote">备注（可不填）</label>
+        <input id="fnote" maxlength="24" placeholder="例：代我哥一起给">
+      </div>
+      <div class="err" id="err"></div>
+      <button class="submit" id="btn">提交</button>
+    </div>
+    <div class="foot">这一页只把你的名字和金额交给主家<br>不会公开，也不会上传网络</div>
+  </div>
+
+  <div id="doneView" style="display:none">
+    <div class="card done">
+      <div class="tick">✓</div>
+      <h2>已交给主家</h2>
+      <p id="doneTxt"></p>
+      <button class="again" id="again">再填一位</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var KEY = 'gift_inbox_v1';
+  var q = {};
+  location.search.replace(/^\?/,'').split('&').forEach(function(kv){
+    if(!kv) return;
+    var i = kv.indexOf('=');
+    q[kv.slice(0,i)] = decodeURIComponent(kv.slice(i+1));
+  });
+  if(q.t){ document.getElementById('tag').textContent = '场次 ' + q.t; }
+
+  var fname = document.getElementById('fname');
+  var famt = document.getElementById('famt');
+  var fev = document.getElementById('fev');
+  var fnote = document.getElementById('fnote');
+  var err = document.getElementById('err');
+
+  document.getElementById('chips').addEventListener('click', function(e){
+    var c = e.target.closest('b');
+    if(!c) return;
+    famt.value = c.getAttribute('data-v');
+    Array.prototype.forEach.call(this.querySelectorAll('b'), function(x){ x.classList.remove('on'); });
+    c.classList.add('on');
+  });
+
+  function showErr(t){
+    err.textContent = t; err.style.display = 'block';
+  }
+
+  function id(){
+    return 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  }
+
+  function showDone(rec){
+    document.getElementById('doneTxt').textContent = rec.name + ' · ' + rec.event + ' · ¥' + rec.amount;
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('doneView').style.display = '';
+  }
+
+  var btn = document.getElementById('btn');
+  var isLan = location.protocol === 'http:' || location.protocol === 'https:';
+
+  btn.addEventListener('click', function(){
+    var name = fname.value.trim();
+    var amt = Number(famt.value);
+    err.style.display = 'none';
+    if(!name){ showErr('先填下名字'); fname.focus(); return; }
+    if(!(amt > 0)){ showErr('金额要大于 0'); famt.focus(); return; }
+
+    var rec = {
+      id: id(),
+      name: name,
+      amount: Math.round(amt*100)/100,
+      event: fev.value,
+      note: fnote.value.trim(),
+      date: (function(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); })(new Date()),
+      createdAt: Date.now(),
+      session: q.t || ''
+    };
+
+    /* 主家手机起的局域网服务：直接 POST 过去，不落本机缓存 */
+    if(isLan){
+      btn.disabled = true;
+      btn.textContent = '提交中…';
+      var payload = JSON.stringify({name:rec.name, amount:rec.amount, event:rec.event,
+        note:rec.note, date:rec.date});
+      var done = function(){ btn.disabled = false; btn.textContent = '提交'; showDone(rec); };
+      var fail = function(msg){
+        btn.disabled = false; btn.textContent = '提交';
+        showErr(msg || '没送到主家手机，请让主家看一眼他的屏幕');
+      };
+      try{
+        fetch('submit', {method:'POST', headers:{'Content-Type':'application/json'}, body: payload})
+          .then(function(r){ return r.json(); })
+          .then(function(j){ if(j && j.ok) done(); else fail(); })
+          .catch(function(){ fail(); });
+      }catch(e){ fail(); }
+      return;
+    }
+
+    var ok = false;
+    try{
+      var raw = localStorage.getItem(KEY);
+      var box = raw ? JSON.parse(raw) : {records:[]};
+      if(!box || !Array.isArray(box.records)) box = {records:[]};
+      box.records.push(rec);
+      localStorage.setItem(KEY, JSON.stringify(box));
+      ok = true;
+    }catch(e){ ok = false; }
+
+    if(!ok){ showErr('这台手机存不下，请告诉主家一声'); return; }
+    showDone(rec);
+  });
+
+  document.getElementById('again').addEventListener('click', function(){
+    fname.value = ''; famt.value = ''; fnote.value = '';
+    Array.prototype.forEach.call(document.querySelectorAll('#chips b'), function(x){ x.classList.remove('on'); });
+    document.getElementById('doneView').style.display = 'none';
+    document.getElementById('formView').style.display = '';
+    fname.focus();
+  });
+})();
+</script>
+</body>
+</html>
